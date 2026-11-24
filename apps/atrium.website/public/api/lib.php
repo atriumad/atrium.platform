@@ -416,17 +416,19 @@ function notify(string $kind, string $subject, string $text): bool
     if ($to === '' || ($kind !== 'test' && ($s['notify_' . $kind] ?? '0') !== '1')) {
         return false;
     }
+    // Mail servers only accept mail "from" the mailbox that signs in (SMTP_FROM on the VPS).
+    $from = getenv('SMTP_FROM') ?: 'no-reply@atriumad.com';
     $ok = true;
     foreach (array_filter(array_map('trim', explode(',', $to))) as $addr) {
         if (!filter_var($addr, FILTER_VALIDATE_EMAIL)) {
             continue;
         }
         $headers = [
-            'From' => 'Atrium Website <no-reply@atriumad.com>',
+            'From' => 'Atrium Website <' . $from . '>',
             'Content-Type' => 'text/plain; charset=UTF-8',
             'X-Mailer' => 'atrium-site',
         ];
-        $ok = mail($addr, '=?UTF-8?B?' . base64_encode($subject) . '?=', $text, $headers, '-fno-reply@atriumad.com') && $ok;
+        $ok = mail($addr, '=?UTF-8?B?' . base64_encode($subject) . '?=', $text, $headers, '-f' . $from) && $ok;
     }
     return $ok;
 }

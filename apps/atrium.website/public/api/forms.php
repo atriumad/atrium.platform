@@ -113,7 +113,7 @@ if ($to !== '') {
     foreach (array_filter(array_map('trim', explode(',', $to))) as $addr) {
         if (filter_var($addr, FILTER_VALIDATE_EMAIL)) {
             @mail($addr, '=?UTF-8?B?' . base64_encode('New form answers: ' . $form['title']) . '?=', implode("\n", $lines),
-                ['From' => 'Atrium Website <no-reply@atriumad.com>', 'Content-Type' => 'text/plain; charset=UTF-8'], '-fno-reply@atriumad.com');
+                ['From' => 'Atrium Website <' . (getenv('SMTP_FROM') ?: 'no-reply@atriumad.com') . '>', 'Content-Type' => 'text/plain; charset=UTF-8'], '-f' . (getenv('SMTP_FROM') ?: 'no-reply@atriumad.com'));
         }
     }
 }
