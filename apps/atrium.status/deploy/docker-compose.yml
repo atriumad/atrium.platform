@@ -1,0 +1,56 @@
+# Atrium status board (moved from Vercel on 27 Nov 2026), served at status.atriumad.com.
+# statusapp: the Next.js board, reached by Caddy as statusapp:3030 on deploy_default.
+# statusredis: monitor history and incidents, kept on disk.
+# statuskv: speaks the Upstash REST format so the code works unchanged; internal only.
+# The daily check (was a Vercel cron) runs from the host crontab at 08:00 UTC.
+# Never name a service app or db here: deploy_default is shared with Atrium.
+name: atriumstatus
+services:
+  statusapp:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+      args:
+        NEXT_PUBLIC_WEBSITE_URL: https://www.atriumad.com
+        NEXT_PUBLIC_GRADER_URL: https://grader-atrium.vercel.app
+        NEXT_PUBLIC_STATUS_URL: https://status.atriumad.com
+        NEXT_PUBLIC_CLIENT_CHWF_URL: ""
+        NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME: zqisihyg
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      UPSTASH_REDIS_REST_URL: http://statuskv:80
+    depends_on:
+      - statuskv
+    networks:
+      - internal
+      - deploy_default
+
+  statusredis:
+    image: redis:7.4-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes", "--appendfsync", "everysec", "--save", "300", "1"]
+    volumes:
+      - redis_data:/data
+    networks:
+      - internal
+
+  statuskv:
+    image: hiett/serverless-redis-http:0.0.10
+    restart: unless-stopped
+    environment:
+      SRH_MODE: env
+      SRH_TOKEN: ${UPSTASH_REDIS_REST_TOKEN}
+      SRH_CONNECTION_STRING: redis://statusredis:6379
+    depends_on:
+      - statusredis
+    networks:
+      - internal
+
+volumes:
+  redis_data:
+
+networks:
+  internal:
+  deploy_default:
+    external: true
