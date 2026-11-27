@@ -50,7 +50,7 @@ export default function Navbar() {
   // with the glint cluster running to the top edge, so their bar fills in cream
   // with dark nav text. `/services` itself is not one of them — its hero is the
   // full-screen dark panel, which the bar sits on cleanly.
-  const isLightHero = pathname.startsWith('/work/') || /^\/services\/[^/]+/.test(pathname)
+  const isLightHero = pathname.startsWith('/work/') || /^\/concepts\/home\/?$/.test(pathname) || /^\/services\/[^/]+/.test(pathname)
   const isHome = pathname === '/'
   // Home and the light heroes all open on a full-bleed hero the bar should not
   // cut into, so they animate from transparent → solid on scroll. Every other
